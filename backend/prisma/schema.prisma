@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.UniqueIdentifier
+  name      String   @db.NVarChar(100)
+  email     String   @unique @db.NVarChar(255)
+  password  String   @db.NVarChar(255)
+  role      String   @db.NVarChar(20)
+  active    Boolean  @default(true)
+  profileId String?  @db.UniqueIdentifier
+  profile   Profile? @relation(fields: [profileId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("pm_users")
+}
+
+model Profile {
+  id          String         @id @default(uuid()) @db.UniqueIdentifier
+  name        String         @db.NVarChar(100)
+  description String?        @db.NVarChar(500)
+  users       User[]
+  panels      ProfilePanel[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@map("pm_profiles")
+}
+
+model DbConnection {
+  id        String   @id @default(uuid()) @db.UniqueIdentifier
+  name      String   @db.NVarChar(100)
+  host      String   @db.NVarChar(255)
+  port      Int      @default(1433)
+  database  String   @db.NVarChar(100)
+  username  String   @db.NVarChar(100)
+  password  String   @db.NVarChar(500)
+  panels    Panel[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("pm_connections")
+}
+
+model Panel {
+  id           String         @id @default(uuid()) @db.UniqueIdentifier
+  name         String         @db.NVarChar(100)
+  description  String?        @db.NVarChar(500)
+  sqlQuery     String         @db.NVarChar(Max)
+  chartType    String         @db.NVarChar(50)
+  kpiConfig    String?        @db.NVarChar(Max)
+  chartConfig  String?        @db.NVarChar(Max)
+  connectionId String         @db.UniqueIdentifier
+  connection   DbConnection   @relation(fields: [connectionId], references: [id])
+  profiles     ProfilePanel[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@map("pm_panels")
+}
+
+model ProfilePanel {
+  profileId    String  @db.UniqueIdentifier
+  panelId      String  @db.UniqueIdentifier
+  displayOrder Int     @default(0)
+  profile      Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  panel        Panel   @relation(fields: [panelId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, panelId])
+  @@map("pm_profile_panels")
+}

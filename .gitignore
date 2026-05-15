@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.env.local
+.prisma/
+prisma/dev.db
+prisma/dev.db-journal
+.claude/
+*.tsbuildinfo
